@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Solitaire Allianz Knowledge Portal</title>
+  <style>
+    :root{
+      --bg:#071021;
+      --bg2:#0b1630;
+      --card:#0f1f3f;
+      --card2:#112754;
+      --text:#eaf0ff;
+      --muted:#a9b7dd;
+      --line:rgba(255,255,255,.10);
+      --accent:#4dd4ff;
+      --accent2:#7c5cff;
+      --good:#2ee59d;
+      --warn:#ffd166;
+      --bad:#ff5c77;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius:18px;
+      --radius2:14px;
+      --font: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:
+        radial-gradient(1100px 700px at 10% -20%, rgba(77,212,255,.22), transparent 60%),
+        radial-gradient(900px 650px at 90% 0%, rgba(124,92,255,.18), transparent 55%),
+        radial-gradient(900px 650px at 70% 100%, rgba(46,229,157,.08), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      min-height:100vh;
+    }
+
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Top Bar */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(7,16,33,.88), rgba(7,16,33,.60));
+      border-bottom:1px solid var(--line);
+    }
+    .topbar-inner{
+      max-width:1200px;
+      margin:0 auto;
+      padding:14px 18px 10px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo{
+      width:40px; height:40px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(77,212,255,.95), rgba(124,92,255,.85));
+      box-shadow: 0 10px 24px rgba(77,212,255,.18);
+      display:grid; place-items:center;
+      font-weight:900;
+      letter-spacing:.5px;
+    }
+    .titleblock h1{
+      font-size:16px; margin:0;
+      letter-spacing:.2px;
+    }
+    .titleblock .sub{
+      margin:2px 0 0;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .actions{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      display:flex; gap:8px; align-items:center;
+      white-space:nowrap;
+    }
+    .pill strong{color:var(--text); font-weight:700}
+
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      font-size:13px;
+      display:inline-flex; gap:8px; align-items:center;
+      transition: transform .08s ease, background .2s ease;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.10)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      border:none;
+      background: linear-gradient(135deg, rgba(77,212,255,.95), rgba(124,92,255,.85));
+      box-shadow: 0 12px 26px rgba(124,92,255,.18);
+    }
+    .btn.primary:hover{filter:saturate(1.1)}
+    .btn.danger{border-color: rgba(255,92,119,.35); background: rgba(255,92,119,.08)}
+    .btn.small{padding:8px 10px; font-size:12px}
+
+    /* Marquee */
+    .marquee-wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:8px 18px 14px;
+    }
+    .marquee{
+      border:1px solid var(--line);
+      border-radius:999px;
+      overflow:hidden;
+      background: rgba(255,255,255,.04);
+      display:flex; align-items:center;
+      box-shadow: 0 10px 22px rgba(0,0,0,.18);
+    }
+    .marquee-badge{
+      padding:10px 14px;
+      background: rgba(77,212,255,.12);
+      border-right:1px solid var(--line);
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.5px;
+      color: var(--accent);
+      display:flex; gap:8px; align-items:center;
+      white-space:nowrap;
+    }
+    .marquee-track{
+      position:relative;
+      flex:1;
+      white-space:nowrap;
+      overflow:hidden;
+      font-size:12px;
+      color:var(--text);
+      padding:10px 0;
+    }
+    .marquee-content{
+      display:inline-block;
+      padding-left:100%;
+      animation: scroll 90s linear infinite;
+    }
+    @keyframes scroll{
+      0%{transform: translateX(0)}
+      100%{transform: translateX(-100%)}
+    }
+    .marquee-item{
+      display:inline-flex; gap:10px; align-items:center;
+      margin-right:28px;
+      color:var(--muted);
+    }
+    .dot{
+      width:7px; height:7px; border-radius:50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(77,212,255,.12);
+    }
+
+    /* Layout */
+    .container{max-width:1200px; margin:0 auto; padding:18px}
+    .grid{
+      display:grid;
+      grid-template-columns: 280px 1fr;
+      gap:18px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    /* Sidebar */
+    .sidebar{
+      position:sticky;
+      top:108px;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .side-head{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--line);
+    }
+    .side-head .h{
+      font-weight:900; font-size:13px; letter-spacing:.35px;
+    }
+    .side-head .t{
+      margin-top:4px; font-size:12px; color:var(--muted)
+    }
+
+    .nav{
+      padding:10px;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .nav button{
+      width:100%;
+      text-align:left;
+      border:1px solid transparent;
+      background: transparent;
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      display:flex; justify-content:space-between; align-items:center;
+      transition: background .2s ease, border .2s ease;
+      font-size:13px;
+    }
+    .nav button:hover{background: rgba(255,255,255,.06)}
+    .nav button.active{
+      background: rgba(77,212,255,.12);
+      border-color: rgba(77,212,255,.20);
+    }
+    .nav small{color:var(--muted)}
+    .side-foot{
+      padding:12px 14px;
+      border-top:1px solid var(--line);
+      font-size:12px;
+      color:var(--muted);
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .kbd{
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:11px;
+      color:var(--muted);
+    }
+    .kbd span{
+      padding:3px 7px;
+      border:1px solid var(--line);
+      border-bottom-color: rgba(255,255,255,.18);
+      border-radius:8px;
+      background: rgba(255,255,255,.05);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size:11px;
+      color:var(--text);
+    }
+
+    /* Main */
+    .panel{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel-head{
+      padding:16px 16px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex; flex-wrap:wrap;
+      gap:10px; align-items:center; justify-content:space-between;
+    }
+    .panel-head h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.2px;
+    }
+    .panel-head .meta{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+
+    .search{
+      display:flex; gap:10px; align-items:center;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius:999px;
+      padding:10px 12px;
+      min-width: 280px;
+    }
+    .search input{
+      width:100%;
+      border:none; outline:none;
+      background: transparent;
+      color: var(--text);
+      font-size:13px;
+    }
+    .search input::placeholder{color: rgba(234,240,255,.45)}
+    .chip{
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    .content{padding:16px}
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:14px;
+    }
+    .card{
+      grid-column: span 6;
+      border:1px solid var(--line);
+      border-radius:var(--radius2);
+      background: linear-gradient(180deg, rgba(17,39,84,.55), rgba(15,31,63,.55));
+      padding:14px;
+      box-shadow: 0 14px 30px rgba(0,0,0,.20);
+    }
+    @media (max-width: 980px){ .card{grid-column: span 12} }
+    .card h3{margin:0 0 8px; font-size:13px}
+    .card p{margin:0; color:var(--muted); font-size:12px; line-height:1.45}
+    .card .row{
+      margin-top:12px;
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:11px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+    }
+    .badge b{color:var(--text)}
+    .badge.good{border-color: rgba(46,229,157,.35); background: rgba(46,229,157,.08)}
+    .badge.warn{border-color: rgba(255,209,102,.35); background: rgba(255,209,102,.08)}
+    .badge.bad{border-color: rgba(255,92,119,.35); background: rgba(255,92,119,.08)}
+    .badge.blue{border-color: rgba(77,212,255,.35); background: rgba(77,212,255,.08)}
+
+    /* Tables */
+    .table-wrap{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius:var(--radius2);
+      overflow:hidden;
+      background: rgba(0,0,0,.18);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+    }
+    thead th{
+      text-align:left;
+      padding:12px 12px;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-bottom:1px solid var(--line);
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    tbody td{
+      padding:12px 12px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      color: var(--muted);
+      vertical-align:top;
+    }
+    tbody tr:hover td{background: rgba(255,255,255,.03)}
+    .muted{color:var(--muted)}
+    .right{text-align:right}
+    .nowrap{white-space:nowrap}
+
+    /* Accordion */
+    details{
+      border:1px solid var(--line);
+      border-radius:var(--radius2);
+      background: rgba(255,255,255,.04);
+      padding:12px;
+      margin-top:12px;
+    }
+    summary{
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+      color: var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      list-style:none;
+    }
+    summary::-webkit-details-marker{display:none}
+    details p, details ul{color: var(--muted); font-size:12px; line-height:1.5}
+    details ul{margin:8px 0 0 18px}
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      max-width: 360px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background: rgba(10,18,38,.92);
+      box-shadow: var(--shadow);
+      padding:12px 12px;
+      display:none;
+      z-index:999;
+    }
+    .toast.show{display:block}
+    .toast .t{font-weight:900; font-size:13px}
+    .toast .m{margin-top:6px; font-size:12px; color:var(--muted)}
+    .toast .x{
+      position:absolute; top:10px; right:10px;
+      cursor:pointer; opacity:.8;
+      padding:6px 8px; border-radius:10px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      font-size:12px;
+    }
+
+    /* Print */
+    @media print{
+      .topbar, .sidebar, .btn, .search, .marquee-wrap{display:none !important}
+      body{background:#fff; color:#000}
+      .panel, .card, details, .table-wrap{box-shadow:none !important; background:#fff !important}
+      .muted{color:#333 !important}
+      a{color:#000; text-decoration:none}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">SA</div>
+        <div class="titleblock">
+          <h1>Solitaire Allianz Knowledge Portal</h1>
+          <div class="sub">Intranet • One-way updates by Business Head • Version: <span id="ver">v1.0</span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="pill"><span>Last Updated:</span> <strong id="lastUpdated">—</strong></div>
+        <button class="btn small" id="copyLinkBtn">Copy Link</button>
+        <button class="btn small" onclick="window.print()">Print</button>
+        <button class="btn primary" id="adminBtn" title="Optional: Local admin edit mode (for intranet use)">Admin Mode</button>
+      </div>
+    </div>
+
+    <div class="marquee-wrap">
+      <div class="marquee">
+        <div class="marquee-badge">⚡ LATEST UPDATES</div>
+        <div class="marquee-track">
+          <div class="marquee-content" id="marqueeContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="side-head">
+          <div class="h">Quick Navigation</div>
+          <div class="t">Use tabs to find services, TAT, owners, templates & policies.</div>
+        </div>
+
+        <div class="nav" id="nav">
+          <button class="active" data-tab="dashboard">Dashboard <small>Overview</small></button>
+          <button data-tab="services">Services <small>Catalog</small></button>
+          <button data-tab="tat">TAT & Deliverables <small>SLA</small></button>
+          <button data-tab="team">Team & Contacts <small>Owners</small></button>
+          <button data-tab="templates">Templates & Forms <small>Ready</small></button>
+          <button data-tab="governance">SOP / OPGF <small>Controls</small></button>
+          <button data-tab="training">Training Hub <small>Saturday</small></button>
+          <button data-tab="faq">FAQs <small>How-to</small></button>
+        </div>
+
+        <div class="side-foot">
+          <div class="kbd">Tip: Press <span>/</span> to search Services.</div>
+          <div class="kbd">Tip: Press <span>g</span> then <span>d</span> for Dashboard.</div>
+          <div class="muted" style="margin-top:4px">
+            Maintained by: <b style="color:var(--text)">Ashish Thakar (Business Head)</b>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Panel -->
+      <main class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="panelTitle">Dashboard</h2>
+            <div class="muted" id="panelSub">At-a-glance view of priorities, service map, and operating rhythm.</div>
+          </div>
+
+          <div class="meta">
+            <div class="search" id="searchBox">
+              🔎 <input id="searchInput" placeholder="Search services, deliverables, TAT, templates..." />
+            </div>
+            <span class="chip">Daily Huddle: 9:30 AM</span>
+            <span class="chip">Mon Team Meet</span>
+            <span class="chip">Sat Supervisory Review</span>
+          </div>
+        </div>
+
+        <div class="content">
+
+          <!-- DASHBOARD -->
+          <section class="tab" id="tab-dashboard">
+            <div class="cards">
+              <div class="card">
+                <h3>Operating Rhythm</h3>
+                <p>Keep the team aligned, reduce misses, and maintain calm delivery.</p>
+                <div class="row">
+                  <span class="badge blue"><b>Daily</b> 9:30 AM Huddle</span>
+                  <span class="badge"><b>EOD</b> Daily Reports to Business Head</span>
+                  <span class="badge warn"><b>Sat</b> Supervisory Review (S1/S2)</span>
+                  <span class="badge good"><b>Mon</b> All Team Start-of-Week Meet</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Escalation (Internal)</h3>
+                <p>Clear communication paths to avoid confusion and parallel commitments.</p>
+                <div class="row">
+                  <span class="badge"><b>L1</b> Executive (Primary POC)</span>
+                  <span class="badge warn"><b>L2</b> Supervisor / Manager</span>
+                  <span class="badge bad"><b>L3</b> Management (Business Head)</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Service Promise (Brand)</h3>
+                <p><b style="color:var(--text)">“Comprehensive business & compliance solutions, delivered with trust, precision & confidence.”</b></p>
+                <div class="row">
+                  <span class="badge good"><b>Precision</b> checklists + reviews</span>
+                  <span class="badge"><b>Confidentiality</b> strict data control</span>
+                  <span class="badge warn"><b>Timeliness</b> TAT tracking</span>
+                  <span class="badge blue"><b>Cost</b> competitive pricing</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Fast Links</h3>
+                <p>Commonly used internal resources.</p>
+                <div class="row">
+                  <button class="btn small" onclick="goTab('services')">Service Catalog</button>
+                  <button class="btn small" onclick="goTab('tat')">TAT & Deliverables</button>
+                  <button class="btn small" onclick="goTab('templates')">Templates</button>
+                  <button class="btn small" onclick="goTab('governance')">OPGF / SOP</button>
+                </div>
+              </div>
+            </div>
+
+            <details open>
+              <summary>
+                February–April 2026 Focus (90 Days)
+                <span class="muted">Stabilize → Consistency → Growth</span>
+              </summary>
+              <ul>
+                <li><b>Governance:</b> OPGF approval + SOP adoption + role clarity</li>
+                <li><b>Execution:</b> Job ownership + EOD reporting + TAT adherence</li>
+                <li><b>Billing:</b> 100% jobs linked to invoices + collections discipline</li>
+                <li><b>Growth:</b> Referral discipline + cross-sell bookkeeping → tax → PRO → renewals</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>
+                Client Onboarding Checklist (Internal)
+                <span class="muted">Quick reference</span>
+              </summary>
+              <ul>
+                <li>Lead registered → Proposal issued → Acceptance received</li>
+                <li>KYC collected (TRN/License/ID as applicable)</li>
+                <li>Job Card created (Owner + milestones + TAT)</li>
+                <li>Communication & escalation matrix shared</li>
+                <li>Invoice milestones agreed (retainer / fixed / success)</li>
+              </ul>
+            </details>
+          </section>
+
+          <!-- SERVICES -->
+          <section class="tab" id="tab-services" style="display:none;">
+            <div class="cards">
+              <div class="card">
+                <h3>How to Use This Catalog</h3>
+                <p>Search above to filter services. Each service includes owner, typical TAT, and key deliverables.</p>
+                <div class="row">
+                  <span class="badge blue"><b>Tip</b> Use “VAT”, “PRO”, “Setup”, “Audit” keywords</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Owner Rule</h3>
+                <p>Every client/service assignment must have one primary “Client Owner” (Supervisor or above). Avoid parallel instructions.</p>
+                <div class="row">
+                  <span class="badge warn"><b>Control</b> commitments only via Business Head / designated authority</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table id="serviceTable">
+                <thead>
+                  <tr>
+                    <th>Service Category</th>
+                    <th>Service</th>
+                    <th>Typical TAT (after full docs)</th>
+                    <th>Key Deliverables</th>
+                    <th>Internal Owner</th>
+                    <th class="nowrap">Client Touchpoints</th>
+                  </tr>
+                </thead>
+                <tbody id="serviceBody"></tbody>
+              </table>
+            </div>
+
+            <details>
+              <summary>Service Notes & Disclaimers <span class="muted">UAE reality</span></summary>
+              <p>
+                TATs are internal targets and are always subject to timely client documents, authority/bank timelines, and scope clarity.
+                For compliance-critical tasks, set an internal deadline 3–5 working days before statutory due date.
+              </p>
+            </details>
+          </section>
+
+          <!-- TAT -->
+          <section class="tab" id="tab-tat" style="display:none;">
+            <div class="cards">
+              <div class="card">
+                <h3>Internal SLA (Targets)</h3>
+                <p>These targets help maintain predictable delivery. Always communicate “subject to docs & authority timelines” externally.</p>
+                <div class="row">
+                  <span class="badge good"><b>Green</b> within TAT</span>
+                  <span class="badge warn"><b>Amber</b> at risk</span>
+                  <span class="badge bad"><b>Red</b> overdue</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Delivery Discipline</h3>
+                <p>Before delivery: Quality check + client update + next-step note. Avoid verbal-only updates for critical matters.</p>
+                <div class="row">
+                  <span class="badge"><b>Rule</b> No deliverable without review</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Typical Activity</th>
+                    <th>Internal Target TAT</th>
+                    <th>Dependencies</th>
+                    <th>Owner</th>
+                  </tr>
+                </thead>
+                <tbody id="tatBody"></tbody>
+              </table>
+            </div>
+
+            <details>
+              <summary>What counts as “Full Documents Received”? <span class="muted">Definition</span></summary>
+              <ul>
+                <li>Client has provided complete requested docs in agreed format</li>
+                <li>Any missing doc is recorded in Job Card as a dependency</li>
+                <li>For filings: client confirmation/approval received (WhatsApp/email)</li>
+              </ul>
+            </details>
+          </section>
+
+          <!-- TEAM -->
+          <section class="tab" id="tab-team" style="display:none;">
+            <div class="cards">
+              <div class="card">
+                <h3>Key Team (Internal)</h3>
+                <p>Roles below are indicative and can be updated as the team structure is finalized with the Chairman.</p>
+                <div class="row">
+                  <span class="badge blue"><b>Note</b> Use single point of contact per client</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Associates (Dotted Line)</h3>
+                <p>CA firm and legal advisor provide technical guidance; internal ownership and client communication remains with Solitaire Allianz.</p>
+                <div class="row">
+                  <span class="badge warn"><b>Rule</b> No parallel commitments by associates</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role / Title</th>
+                    <th>Primary Responsibilities</th>
+                    <th>Reporting</th>
+                    <th>Contact (Internal)</th>
+                  </tr>
+                </thead>
+                <tbody id="teamBody"></tbody>
+              </table>
+            </div>
+
+            <details>
+              <summary>Client Escalation Matrix (Share with Client) <span class="muted">Template</span></summary>
+              <p><b>Level 1:</b> Executive (Primary POC) → <b>Level 2:</b> Supervisor/Manager → <b>Level 3:</b> Management (Business Head).<br>
+              Clients are requested to follow escalation sequentially unless regulatory deadlines require urgent escalation.</p>
+            </details>
+          </section>
+
+          <!-- TEMPLATES -->
+          <section class="tab" id="tab-templates" style="display:none;">
+            <div class="cards">
+              <div class="card">
+                <h3>Ready-to-Use Templates</h3>
+                <p>Copy-paste templates to standardize communication and reduce time wastage.</p>
+                <div class="row">
+                  <span class="badge good"><b>Benefit</b> faster, consistent client experience</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Daily Report (Excel Format)</h3>
+                <p>Use the standard daily work report format (client/task/action/status/dependency/plan).</p>
+                <div class="row">
+                  <button class="btn small" onclick="toast('Daily Report Tip','Keep it factual. Max 3–5 rows/day. Add dependencies clearly.')">Show Tip</button>
+                </div>
+              </div>
+            </div>
+
+            <details open>
+              <summary>Client Progress Update (Email/WhatsApp) <span class="muted">Template</span></summary>
+              <p><b>Subject:</b> Update – [Client Name] – [Service] – [Job ID]</p>
+              <ul>
+                <li><b>Completed:</b> …</li>
+                <li><b>Pending:</b> … (Dependency: Client/Authority/Associate)</li>
+                <li><b>Next Action & Date:</b> …</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Document Naming Convention <span class="muted">Rule</span></summary>
+              <p>Use: <b>ClientName_Service_YYYYMMDD_v1</b> (e.g., ABCTrading_VAT_20260210_v1)</p>
+            </details>
+
+            <details>
+              <summary>Employee KYC (HR/Admin) – Quick Fields <span class="muted">Internal</span></summary>
+              <ul>
+                <li>Name (passport), DOB, address, mobile, emergency contact, blood group</li>
+                <li>Spouse/dependent contact (for emergency)</li>
+                <li>Commuting mode + driving license/vehicle (logistics & safety)</li>
+              </ul>
+            </details>
+          </section>
+
+          <!-- GOVERNANCE -->
+          <section class="tab" id="tab-governance" style="display:none;">
+            <div class="cards">
+              <div class="card">
+                <h3>OPGF (Operating Principles)</h3>
+                <p>Founder-level alignment on structure, authority flow, communication rules, discipline, incentives, petty cash, and operating rhythm.</p>
+                <div class="row">
+                  <span class="badge warn"><b>Rule</b> SOP changes are periodic, not ad-hoc</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Core Controls</h3>
+                <p>Lead logging → Job card → Weekly review → Billing linkage → Confidential data handling.</p>
+                <div class="row">
+                  <span class="badge blue"><b>Outcome</b> control + predictability</span>
+                </div>
+              </div>
+            </div>
+
+            <details open>
+              <summary>Petty Cash / Imprest (Internal Control) <span class="muted">Summary</span></summary>
+              <ul>
+                <li>Custody with <b>Operations Coordinator/Admin</b>; fixed imprest limit approved by management</li>
+                <li>Receipts mandatory; monthly reconciliation reviewed by Business Head</li>
+                <li>Not permitted: personal expense, large purchases, client entertainment without approval</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Rewards & Recognition (Skill Sponsorship) <span class="muted">Policy</span></summary>
+              <ul>
+                <li>Company may sponsor 50%–100% of role-relevant certifications/courses</li>
+                <li>Retention condition: minimum 24 months after completion (or pro-rata recovery)</li>
+                <li>Monthly recognition options: best improvement, best client feedback, best discipline</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>Attendance & Office Decorum <span class="muted">Rules</span></summary>
+              <ul>
+                <li>Working hours: <b>9:00–6:00</b> (Flexi: <b>9:30–6:30</b>)</li>
+                <li>No eating at workstations; use designated lunch time & area</li>
+                <li>Saturday early discharge by 1 hour (unless critical delivery)</li>
+              </ul>
+            </details>
+          </section>
+
+          <!-- TRAINING -->
+          <section class="tab" id="tab-training" style="display:none;">
+            <div class="cards">
+              <div class="card">
+                <h3>Saturday Training (2 Hours)</h3>
+                <p>Focus on operating mindset: client communication, ownership, reporting, risk awareness, and BD mindset.</p>
+                <div class="row">
+                  <span class="badge good"><b>Goal</b> stronger delivery + fewer escalations</span>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Recommended Modules</h3>
+                <p>Non-technical, high impact topics that match your leadership strengths.</p>
+                <div class="row">
+                  <span class="badge">Client Communication (UAE)</span>
+                  <span class="badge">Ownership & Daily Reporting</span>
+                  <span class="badge">Time & Priority</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Session</th>
+                    <th>Topic</th>
+                    <th>Outcome</th>
+                    <th>Audience</th>
+                  </tr>
+                </thead>
+                <tbody id="trainingBody"></tbody>
+              </table>
+            </div>
+
+            <details>
+              <summary>How to Get the Most Out of Training Sessions <span class="muted">Tips</span></summary>
+              <ul>
+                <li>Be interactive & participate fully</li>
+                <li>Take down notes for easy referance</li>
+                <li>Do not hesitate to raise queries</li>
+              </ul>
+            </details>
+          </section>
+
+          <!-- FAQ -->
+          <section class="tab" id="tab-faq" style="display:none;">
+            <details open>
+              <summary>Q1: Who can commit timelines/fees to clients? <span class="muted">Answer</span></summary>
+              <p>Timelines/fees/deliverables should be committed only with alignment of the Business Head (or designated authority), and recorded in writing (email/WhatsApp).</p>
+            </details>
+
+            <details>
+              <summary>Q2: What if a client delays documents? <span class="muted">Answer</span></summary>
+              <p>Record it as a dependency in the Job Card and daily report. Update the client clearly that TAT starts after full documents are received.</p>
+            </details>
+
+            <details>
+              <summary>Q3: Can we store client documents on personal phones? <span class="muted">Answer</span></summary>
+              <p>No. Use centralized client folders. Personal device storage is not allowed without explicit approval. Confidentiality is non-negotiable.</p>
+            </details>
+
+            <details>
+              <summary>Q4: How do we reduce client escalations? <span class="muted">Answer</span></summary>
+              <p>Send brief written updates at key milestones (submission/approval/requests). Keep the Business Head in loop to ensure continuity.</p>
+            </details>
+
+            <details>
+              <summary>Q5: How do employees contribute to business growth? <span class="muted">Answer</span></summary>
+              <p>Spot repeat opportunities, refer leads internally, and share market updates. Incentives apply only after successful conversion and payment realization.</p>
+            </details>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <div class="x" onclick="hideToast()">✕</div>
+    <div class="t" id="toastTitle">—</div>
+    <div class="m" id="toastMsg">—</div>
+  </div>
+
+  <script>
+    /***************
+     * Demo Data (Business Head can update these)
+     ***************/
+    const portal = {
+      version: "v1.0",
+      lastUpdated: new Date().toISOString().slice(0,10),
+      latestUpdates: [
+        "VAT filing window: ensure internal deadline is 5 working days before due date.",
+        "Company Formation TAT: 5–15 working days (subject to authority timelines).",
+        "Daily Huddle at 9:30 AM — priority, blockers, and client updates.",
+        "Document naming: Client_Service_YYYYMMDD_v1 (strictly follow).",
+        "EOD Daily Reports: submit before 6:45 PM to Business Head."
+      ],
+      services: [
+        {
+          cat:"S1 – Bookkeeping & Accounting",
+          name:"Monthly Bookkeeping (SME)",
+          tat:"5–7 working days",
+          deliverables:"Trial Balance, P&L, Balance Sheet (basic), Ageing, Summary Note",
+          owner:"S1 Finance / Accounting & Tax Manager",
+          touch:"Monthly data request + progress update + delivery note"
+        },
+        {
+          cat:"S1 – Bookkeeping & Accounting",
+          name:"Year-end Finalization",
+          tat:"10–15 working days",
+          deliverables:"Year-end books closure, schedules, final statements (basic)",
+          owner:"S1 (review) + Associate CA Firm (technical)",
+          touch:"Document checklist + review call + final deliverables"
+        },
+        {
+          cat:"S2 – Taxation Advisory & Compliance",
+          name:"VAT Return Preparation & Filing Support",
+          tat:"3–5 working days",
+          deliverables:"VAT working, computation summary, filing submission proof",
+          owner:"S1 + Associate CA Firm (as applicable)",
+          touch:"Approval required before filing (email/WhatsApp)"
+        },
+        {
+          cat:"S2 – Taxation Advisory & Compliance",
+          name:"Corporate Tax Computation (Basic)",
+          tat:"7–10 working days",
+          deliverables:"Computation summary, advisory note, filing support",
+          owner:"S1 + Associate CA Firm",
+          touch:"Client sign-off + submission confirmation"
+        },
+        {
+          cat:"S3 – Company Setup / Amendments",
+          name:"Mainland / Freezone Company Incorporation (Basic Case)",
+          tat:"5–15 working days",
+          deliverables:"Name reservation, license processing, initial approvals (as applicable)",
+          owner:"S2 Corporate/PRO Manager + Associate Legal (as applicable)",
+          touch:"Fee estimate + authority timeline disclaimer + milestones update"
+        },
+        {
+          cat:"S3 – Company Setup / Amendments",
+          name:"License Amendments (Activity/Partner/Manager)",
+          tat:"3–10 working days",
+          deliverables:"Updated license / amendment approvals",
+          owner:"S2 Corporate/PRO Manager",
+          touch:"Request docs + submission update + final document delivery"
+        },
+        {
+          cat:"S4 – PRO & Government Liaison",
+          name:"Visa / Emirates ID Coordination (Standard)",
+          tat:"3–10 working days",
+          deliverables:"Submission receipts, status updates, approvals/collection steps",
+          owner:"S2 PRO Manager (with PRO Team)",
+          touch:"Milestone updates at submission/approval/collection"
+        },
+        {
+          cat:"S5 – Banking / Forex / Manager’s Cheque Support",
+          name:"Manager’s Cheque & Bank Assistance",
+          tat:"1–3 working days",
+          deliverables:"Instruction confirmation + supporting docs + status update",
+          owner:"S2 (coordination) + Executive",
+          touch:"Written confirmation from client mandatory"
+        },
+        {
+          cat:"S6 – Share Transfer / Sale-Purchase Support",
+          name:"Share Transfer Documentation (Basic)",
+          tat:"5–15 working days",
+          deliverables:"Deal summary sheet, approvals checklist, coordination records",
+          owner:"M1 Business Head + Associate Legal",
+          touch:"Risk note + timeline + authority dependency"
+        }
+      ],
+      tatRows: [
+        {cat:"S1", act:"Monthly bookkeeping", tat:"5–7 working days", dep:"Complete monthly docs", owner:"S1"},
+        {cat:"S1", act:"Year-end finalisation", tat:"10–15 working days", dep:"Full year docs + confirmations", owner:"S1 + Associate"},
+        {cat:"S2", act:"VAT return", tat:"3–5 working days", dep:"Sales/purchase data complete", owner:"S1"},
+        {cat:"S2", act:"Corporate tax (basic)", tat:"7–10 working days", dep:"Financials + clarifications", owner:"S1 + Associate"},
+        {cat:"S3", act:"New company incorporation", tat:"5–15 working days", dep:"Authority timelines + docs", owner:"S2"},
+        {cat:"S3", act:"License amendment", tat:"3–10 working days", dep:"Authority timelines", owner:"S2"},
+        {cat:"S4", act:"Standard PRO task", tat:"3–10 working days", dep:"Authority/medical/biometrics", owner:"S2"},
+        {cat:"S5", act:"Bank/forex support", tat:"1–3 working days", dep:"Bank schedules + approvals", owner:"S2"},
+        {cat:"S6", act:"Share transfer support", tat:"5–15 working days", dep:"Parties readiness + authority steps", owner:"M1 + Associate"}
+      ],
+      team: [
+        {
+          name:"Ashish Thakar",
+          role:"Business Head (M1) / Managing Director (Proposed)",
+          resp:"Governance, client oversight, commercials, escalations, SOP custody",
+          reporting:"Reports to Chairman",
+          contact:"internal@solitaireallianz.com (update)"
+        },
+        {
+          name:"Mr. Bhishm Patel",
+          role:"Executive Assistant to Chairman (Support Function)",
+          resp:"Chairman coordination, communication support, office admin assistance",
+          reporting:"Reports to Chairman; works closely with Business Head",
+          contact:"bhishm@solitaireallianz.com (update)"
+        },
+        {
+          name:"Mr. Ankit Chaturvedi",
+          role:"Associate Executive Director – Strategic Client & Business Initiatives (Parallel Strategic Role)",
+          resp:"Strategic client initiatives, lead introductions, market connect, support growth (no internal people authority)",
+          reporting:"Dotted line to Chairman; functional coordination with Business Head",
+          contact:"ankit@solitaireallianz.com (update)"
+        },
+        {
+          name:"Mr. Lal",
+          role:"Senior PRO / PRO Lead (Supervisory – S2)",
+          resp:"PRO execution, authority liaison, visa/EID coordination, TAT tracking",
+          reporting:"Reports to S2 / Business Head (as finalized)",
+          contact:"pro@solitaireallianz.com (update)"
+        },
+        {
+          name:"Mr. Mahedi Syed",
+          role:"PRO Assistant / Coordinator (Executive – E2)",
+          resp:"Client follow-ups, document collection, assistance in PRO tasks",
+          reporting:"Reports to PRO Lead (LBhai)",
+          contact:"sayed@solitaireallianz.com (update)"
+        },
+        {
+          name:"Mr. Sahjad",
+          role:"ACCA / Finance Executive (Executive – E1)",
+          resp:"Accounting support, client coordination, assist in new client introductions",
+          reporting:"Reports to Finance Manager (S1) / Business Head (as finalized)",
+          contact:"sahjad@solitaireallianz.com (update)"
+        },
+        {
+          name:"Mr. Divyesh Sutaria",
+          role:"Accountant (Executive – E2)",
+          resp:"Back-office accounting tasks, documentation, internal support",
+          reporting:"Reports to Finance Supervisor (S1) / as finalized",
+          contact:"divyesh@solitaireallianz.com (update)"
+        },
+        {
+          name:"CA Amit Chaturvedi [Partner at Associate CA Firm AHN, UAE",
+          role:"Associate – Accounting/Audit/Tax (Parallel)",
+          resp:"Technical review, audit/tax advisory, computations, specialist support",
+          reporting:"Dotted line to the Chairman",
+          contact:"associate-ca@partner.com (update)"
+        },
+        {
+          name:"Mr. Kunal Sharma (Legal Associate)",
+          role:"Associate – Legal/Corporate Advisory (Parallel)",
+          resp:"Corporate/legal structuring, risk notes, documentation guidance",
+          reporting:"Dotted line to Chairman",
+          contact:"legal@solitaireallianz.com (update)"
+        }
+      ],
+      trainings: [
+        {s:"1", topic:"How a professional services firm works (UAE context)", outcome:"Ownership mindset + SOP discipline", audience:"All"},
+        {s:"2", topic:"Client communication excellence (email/WhatsApp tone)", outcome:"Fewer escalations + better trust", audience:"Client-facing"},
+        {s:"3", topic:"Daily reporting & work planning", outcome:"No silent delays + clear dependencies", audience:"All"},
+        {s:"4", topic:"Supervisory skills (review vs redo)", outcome:"Strong S-level leadership", audience:"Supervisors"},
+        {s:"5", topic:"Business development mindset for non-sales", outcome:"Referrals + cross-sell spotting", audience:"All"},
+        {s:"6", topic:"Confidentiality, compliance & risk awareness", outcome:"Lower client risk + better discipline", audience:"All"}
+      ]
+    };
+
+    /***************
+     * Render helpers
+     ***************/
+    const $ = (id)=>document.getElementById(id);
+
+    function renderMarquee(){
+      const items = portal.latestUpdates.map(t =>
+        `<span class="marquee-item"><span class="dot"></span><span>${escapeHtml(t)}</span></span>`
+      ).join("");
+      $("marqueeContent").innerHTML = items + items; // duplicate for smooth loop
+    }
+
+    function renderServices(){
+      const rows = portal.services.map(s => `
+        <tr>
+          <td><b style="color:var(--text)">${escapeHtml(s.cat)}</b></td>
+          <td>${escapeHtml(s.name)}</td>
+          <td class="nowrap">${escapeHtml(s.tat)}</td>
+          <td>${escapeHtml(s.deliverables)}</td>
+          <td>${escapeHtml(s.owner)}</td>
+          <td>${escapeHtml(s.touch)}</td>
+        </tr>
+      `).join("");
+      $("serviceBody").innerHTML = rows;
+    }
+
+    function renderTAT(){
+      const rows = portal.tatRows.map(r => `
+        <tr>
+          <td><b style="color:var(--text)">${escapeHtml(r.cat)}</b></td>
+          <td>${escapeHtml(r.act)}</td>
+          <td class="nowrap">${escapeHtml(r.tat)}</td>
+          <td>${escapeHtml(r.dep)}</td>
+          <td>${escapeHtml(r.owner)}</td>
+        </tr>
+      `).join("");
+      $("tatBody").innerHTML = rows;
+    }
+
+    function renderTeam(){
+      const rows = portal.team.map(t => `
+        <tr>
+          <td><b style="color:var(--text)">${escapeHtml(t.name)}</b></td>
+          <td>${escapeHtml(t.role)}</td>
+          <td>${escapeHtml(t.resp)}</td>
+          <td>${escapeHtml(t.reporting)}</td>
+          <td>${escapeHtml(t.contact)}</td>
+        </tr>
+      `).join("");
+      $("teamBody").innerHTML = rows;
+    }
+
+    function renderTraining(){
+      const rows = portal.trainings.map(x => `
+        <tr>
+          <td class="nowrap"><b style="color:var(--text)">Session ${escapeHtml(x.s)}</b></td>
+          <td>${escapeHtml(x.topic)}</td>
+          <td>${escapeHtml(x.outcome)}</td>
+          <td>${escapeHtml(x.audience)}</td>
+        </tr>
+      `).join("");
+      $("trainingBody").innerHTML = rows;
+    }
+
+    function setMeta(){
+      $("ver").textContent = portal.version;
+      const d = new Date(portal.lastUpdated + "T12:00:00");
+      const fmt = d.toLocaleDateString(undefined, {year:"numeric", month:"short", day:"2-digit"});
+      $("lastUpdated").textContent = fmt;
+    }
+
+    /***************
+     * Tabs
+     ***************/
+    const tabTitles = {
+      dashboard: ["Dashboard", "At-a-glance view of priorities, service map, and operating rhythm."],
+      services: ["Services", "Catalog of services, owners, typical TAT and client touchpoints."],
+      tat: ["TAT & Deliverables", "Internal SLA targets and delivery discipline guidance."],
+      team: ["Team & Contacts", "Role clarity for internal team and associates."],
+      templates: ["Templates & Forms", "Copy-paste templates and operational formats."],
+      governance: ["POLICIES", "Governance rules: authority, controls, discipline, incentives."],
+      training: ["Training Hub", "2-hour Saturday training roadmap and outcomes."],
+      faq: ["FAQs", "Quick answers to common operating questions."]
+    };
+
+    function goTab(name){
+      // activate nav button
+      document.querySelectorAll("#nav button").forEach(b=>{
+        b.classList.toggle("active", b.dataset.tab === name);
+      });
+      // show tab content
+      document.querySelectorAll(".tab").forEach(s=>s.style.display="none");
+      document.getElementById("tab-" + name).style.display = "block";
+
+      // update header
+      $("panelTitle").textContent = tabTitles[name][0];
+      $("panelSub").textContent = tabTitles[name][1];
+
+      // search box visible mainly for Services/Template/FAQ
+      const showSearch = ["services","templates","faq","tat","team"].includes(name);
+      $("searchBox").style.display = showSearch ? "flex" : "none";
+      $("searchInput").value = "";
+      if(name === "services") filterServices("");
+    }
+
+    // Nav click
+    document.querySelectorAll("#nav button").forEach(btn=>{
+      btn.addEventListener("click", ()=>goTab(btn.dataset.tab));
+    });
+
+    /***************
+     * Search filtering (Services table)
+     ***************/
+    function filterServices(q){
+      q = (q||"").toLowerCase().trim();
+      const rows = Array.from(document.querySelectorAll("#serviceTable tbody tr"));
+      rows.forEach(r=>{
+        const text = r.textContent.toLowerCase();
+        r.style.display = text.includes(q) ? "" : "none";
+      });
+    }
+
+    $("searchInput").addEventListener("input", (e)=>{
+      const tab = document.querySelector("#nav button.active")?.dataset.tab;
+      if(tab === "services") filterServices(e.target.value);
+      // For other tabs, basic browser find works; keeping simple.
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e)=>{
+      if(e.key === "/"){
+        const tab = document.querySelector("#nav button.active")?.dataset.tab;
+        if(["services","templates","faq","tat","team"].includes(tab)){
+          e.preventDefault();
+          $("searchInput").focus();
+        }
+      }
+      if(e.key === "g"){
+        window.__g = true;
+        setTimeout(()=>window.__g=false, 700);
+      } else if(window.__g && e.key === "d"){
+        goTab("dashboard");
+        window.__g = false;
+      }
+    });
+
+    /***************
+     * Admin Mode (Optional, local-only)
+     * - Works via localStorage in the browser (NOT secure).
+     * - Intended for intranet-only, quick content updates by Business Head.
+     ***************/
+    const ADMIN_PASS = "SA-Admin-2026"; // change this before using internally
+    function isAdmin(){ return localStorage.getItem("sa_admin") === "1"; }
+
+    function enableAdmin(){
+      localStorage.setItem("sa_admin","1");
+      toast("Admin Mode Enabled","You can now edit demo data via prompt-based editor (local browser).");
+      showAdminTools();
+    }
+    function disableAdmin(){
+      localStorage.removeItem("sa_admin");
+      toast("Admin Mode Disabled","Admin editing is turned off.");
+      hideAdminTools();
+    }
+
+    function showAdminTools(){
+      // quick action: allow editing updates + lastUpdated
+      if(!isAdmin()) return;
+      $("adminBtn").textContent = "Admin: Edit";
+      $("adminBtn").classList.add("danger");
+      $("adminBtn").onclick = adminEditor;
+    }
+    function hideAdminTools(){
+      $("adminBtn").textContent = "Admin Mode";
+      $("adminBtn").classList.remove("danger");
+      $("adminBtn").onclick = adminLogin;
+    }
+
+    function adminLogin(){
+      const pass = prompt("Enter admin passphrase (local use):");
+      if(pass === null) return;
+      if(pass === ADMIN_PASS){
+        enableAdmin();
+      } else {
+        toast("Access Denied","Incorrect passphrase.");
+      }
+    }
+
+    function adminEditor(){
+      const choice = prompt(
+`Admin Editor (local):
+1) Update Latest Marquee items
+2) Update Last Updated date (YYYY-MM-DD)
+3) Toggle Admin OFF
+Enter 1 / 2 / 3:`
+      );
+      if(!choice) return;
+
+      if(choice.trim() === "1"){
+        const current = portal.latestUpdates.join("\n");
+        const updated = prompt("Edit marquee items (one per line):", current);
+        if(updated !== null){
+          portal.latestUpdates = updated.split("\n").map(x=>x.trim()).filter(Boolean);
+          persistPortal();
+          renderMarquee();
+          toast("Updated","Marquee items saved locally.");
+        }
+      } else if(choice.trim() === "2"){
+        const d = prompt("Enter Last Updated date (YYYY-MM-DD):", portal.lastUpdated);
+        if(d !== null && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())){
+          portal.lastUpdated = d.trim();
+          persistPortal();
+          setMeta();
+          toast("Updated","Last Updated date saved locally.");
+        } else if(d !== null){
+          toast("Invalid","Please use YYYY-MM-DD format.");
+        }
+      } else if(choice.trim() === "3"){
+        disableAdmin();
+      }
+    }
+
+    function persistPortal(){
+      // store only the fields we allow editing for now
+      const payload = {
+        lastUpdated: portal.lastUpdated,
+        latestUpdates: portal.latestUpdates
+      };
+      localStorage.setItem("sa_portal_data", JSON.stringify(payload));
+    }
+
+    function loadPersisted(){
+      const raw = localStorage.getItem("sa_portal_data");
+      if(!raw) return;
+      try{
+        const p = JSON.parse(raw);
+        if(p.lastUpdated) portal.lastUpdated = p.lastUpdated;
+        if(Array.isArray(p.latestUpdates) && p.latestUpdates.length) portal.latestUpdates = p.latestUpdates;
+      }catch(e){}
+    }
+
+    /***************
+     * Utilities
+     ***************/
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function toast(title, msg){
+      $("toastTitle").textContent = title;
+      $("toastMsg").textContent = msg;
+      $("toast").classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(hideToast, 3800);
+    }
+    function hideToast(){ $("toast").classList.remove("show"); }
+
+    function copyLink(){
+      navigator.clipboard.writeText(location.href)
+        .then(()=>toast("Copied","Portal link copied to clipboard."))
+        .catch(()=>toast("Tip","Copy from address bar if clipboard is blocked."));
+    }
+    $("copyLinkBtn").addEventListener("click", copyLink);
+
+    /***************
+     * Init
+     ***************/
+    function init(){
+      loadPersisted();
+      setMeta();
+      renderMarquee();
+      renderServices();
+      renderTAT();
+      renderTeam();
+      renderTraining();
+      goTab("dashboard");
+
+      // Admin button behavior
+      $("adminBtn").addEventListener("click", ()=>{
+        if(isAdmin()) adminEditor();
+        else adminLogin();
+      });
+      if(isAdmin()) showAdminTools();
+    }
+    init();
+  </script>
+</body>
+</html>
